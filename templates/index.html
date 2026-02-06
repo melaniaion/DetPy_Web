@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>DetPy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>DetPy Web</h1>
+
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="/run">
+      <div class="row">
+        <label for="problem">Problem</label>
+        <select id="problem" name="problem">
+          <option value="knapsack" selected>Knapsack</option>
+          <option value="setcover">Set Cover</option>
+           <option value="3sat">3-SAT</option>
+          <option value="maxclique">Maximum Clique</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label for="algorithm">Algorithm</label>
+        <select id="algorithm" name="algorithm">
+          <option value="sade">SADE</option>
+          <option value="de">DE</option>
+          <option value="jade">JADE</option>
+          <option value="lshade">LSHADE</option>
+        </select>
+      </div>
+
+      <fieldset>
+        <legend>Common parameters</legend>
+
+        <div class="row">
+          <label for="max_nfe">Max NFE</label>
+          <input id="max_nfe" name="max_nfe" type="number" value="300" min="50" step="50">
+        </div>
+
+        <div class="row">
+          <label for="population_size">Population size</label>
+          <input id="population_size" name="population_size" type="number" value="20" min="5" step="1">
+        </div>
+
+        <div class="row">
+          <label for="threshold">Threshold</label>
+          <input id="threshold" name="threshold" type="number" value="0.5" min="0" max="1" step="0.01">
+        </div>
+      </fieldset>
+
+      <!-- Knapsack fields -->
+      <fieldset id="knapsack_fields">
+        <legend>Knapsack instance</legend>
+
+        <div class="row">
+          <label for="capacity">Capacity</label>
+          <input id="capacity" name="capacity" type="number" value="20" min="1">
+        </div>
+
+        <div class="row">
+          <label for="values">Values (comma-separated)</label>
+          <input id="values" name="values" type="text"
+                 value="20,5,10,40,15,25,30,35,45,12">
+        </div>
+
+        <div class="row">
+          <label for="weights">Weights (comma-separated)</label>
+          <input id="weights" name="weights" type="text"
+                 value="1,2,3,8,7,4,6,9,10,5">
+        </div>
+      </fieldset>
+
+      <!-- Set Cover fields -->
+      <fieldset id="setcover_fields" class="hidden">
+        <legend>Set Cover instance</legend>
+
+        <div class="row">
+          <label for="sc_n_elements">Total elements (n)</label>
+          <input id="sc_n_elements" name="sc_n_elements" type="number" value="5" min="1">
+        </div>
+
+        <div class="row">
+          <label for="sc_costs">Costs (comma-separated, one per set)</label>
+          <input id="sc_costs" name="sc_costs" type="text" value="12,7,10,8">
+        </div>
+
+        <div class="row">
+          <label for="sc_subsets">Subsets (one set per “;”, elements comma-separated)</label>
+          <input id="sc_subsets" name="sc_subsets" type="text"
+                value="1,2,4;2,3;1,3,4,5;5">
+        </div>
+      </fieldset>
+
+      <!-- 3-SAT fields -->
+      <fieldset id="sat3_fields" class="hidden">
+        <legend>3-SAT instance</legend>
+
+        <div class="row">
+          <label for="sat_n_vars">Number of variables (n)</label>
+          <input id="sat_n_vars" name="sat_n_vars" type="number" value="3" min="1">
+        </div>
+
+        <div class="row">
+          <label for="sat_clauses">Clauses (each clause = 3 literals, separated by “;”, literals by “,”)</label>
+          <input id="sat_clauses" name="sat_clauses" type="text"
+                value="1,-2,3; -1,2,-3; 2,3,-1">
+        </div>
+      </fieldset>
+
+      <!-- Maximum Clique -->
+      <fieldset id="maxclique_fields" class="hidden">
+      <legend>Maximum Clique instance</legend>
+
+      <div class="row">
+        <label for="mc_n_nodes">Number of nodes (n)</label>
+        <input id="mc_n_nodes" name="mc_n_nodes" type="number" value="20" min="2">
+      </div>
+
+      <div class="row">
+        <label for="mc_density">Edge density (0..1)</label>
+        <input id="mc_density" name="mc_density" type="number" value="0.5" min="0" max="1" step="0.01">
+      </div>
+    </fieldset>
+
+      <button type="submit">Run</button>
+    </form>
+  </div>
+
+<script>
+  const problemSelect = document.getElementById("problem");
+
+  const knapsackFields = document.getElementById("knapsack_fields");
+  const setcoverFields = document.getElementById("setcover_fields");
+  const sat3Fields = document.getElementById("sat3_fields");
+  const maxcliqueFields = document.getElementById("maxclique_fields");
+
+  function updateProblemFields() {
+    const p = problemSelect.value;
+
+    knapsackFields.classList.add("hidden");
+    setcoverFields.classList.add("hidden");
+    sat3Fields.classList.add("hidden");
+
+    if (p === "knapsack") knapsackFields.classList.remove("hidden");
+    else if (p === "setcover") setcoverFields.classList.remove("hidden");
+    else if (p === "3sat") sat3Fields.classList.remove("hidden");
+    else if (p === "maxclique") maxcliqueFields.classList.remove("hidden");
+  }
+
+  problemSelect.addEventListener("change", updateProblemFields);
+  updateProblemFields();
+</script>
+
+</body>
+</html>

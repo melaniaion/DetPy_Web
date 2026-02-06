@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.pyc
+
+# Databases
+*.db
+
+# Virtual environments
+venv/
+.env
+
+.DS_Store
+.vscode/

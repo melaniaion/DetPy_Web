@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Result</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Result</h1>
+
+    {% if result.problem == "knapsack" %}
+        <p><b>Fitness:</b> {{ -result.fitness }}</p>
+        <p><b>Capacity used:</b> {{ result.used_weight }} / {{ result.capacity }}</p>
+    {% elif result.problem == "setcover" %}
+        <p><b>Fitness:</b> {{ result.fitness }}</p>
+        <p><b>Minimum cost:</b> {{ result.min_cost }}</p>
+        <p><b>Total elements (n):</b> {{ result.n_elements }}</p>
+    {% elif result.problem == "3sat" %}
+        <p><b>Fitness (unsatisfied clauses):</b> {{ result.fitness }}</p>
+        <p><b>Clauses satisfied:</b> {{ result.satisfied_clauses }} / {{ result.n_clauses }}</p>
+        <p><b>Variables (n):</b> {{ result.n_vars }}</p>
+    {% elif result.problem == "maxclique" %}
+        <p><b>Clique size:</b> {{ result.clique_size }}</p>
+        <p><b>Valid clique:</b> {{ "YES" if result.valid else "NO" }}</p>
+        <p><b>Missing edges:</b> {{ result.missing_edges }}</p>
+        <p><b>Graph:</b> n={{ result.n_nodes }}, density={{ result.density }}</p>
+    {% endif %}
+
+
+    <h2>Problem instance</h2>
+    {% if result.problem == "knapsack" %}
+        <p><b>Capacity:</b> {{ result.capacity }}</p>
+
+        <h2>Selected items (value, weight)</h2>
+
+        {% if result.selected_details and result.selected_details|length > 0 %}
+        <table>
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Value</th>
+                <th>Weight</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for it in result.selected_details %}
+                <tr>
+                <td>{{ it.index }}</td>
+                <td>{{ it.value }}</td>
+                <td>{{ it.weight }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No items selected.</p>
+        {% endif %}
+
+        <h2>All items (instance)</h2>
+        <table>
+        <thead>
+            <tr>
+            <th>#</th>
+            <th>Value</th>
+            <th>Weight</th>
+            <th>Selected</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for it in result.instance_items %}
+            <tr>
+                <td>{{ it.index }}</td>
+                <td>{{ it.value }}</td>
+                <td>{{ it.weight }}</td>
+                <td>
+                {% if it.index in result.selected_items %}
+                    Selected
+                {% else %}
+                    -
+                {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        </table>
+{% endif %}
+
+    {% if result.problem == "setcover" %}
+        <h2>Selected sets</h2>
+
+        {% if result.selected_details and result.selected_details|length > 0 %}
+        <table>
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Cost</th>
+                <th>Elements</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for s in result.selected_details %}
+            <tr>
+                <td>{{ s.index }}</td>
+                <td>{{ s.cost }}</td>
+                <td>{{ s.elements }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p>No sets selected.</p>
+        {% endif %}
+
+        <h2>All sets (instance)</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Cost</th>
+                <th>Elements</th>
+                <th>Selected</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for s in result.instance_sets %}
+            <tr>
+                <td>{{ s.index }}</td>
+                <td>{{ s.cost }}</td>
+                <td>{{ s.elements }}</td>
+                <td>
+                {% if s.index in result.selected_sets %}
+                    Selected
+                {% else %}
+                    -
+                {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    {% if result.problem == "3sat" %}
+        <h2>Boolean formula (CNF)</h2>
+        <p style="word-break: break-word;"><b>F =</b> {{ result.cnf_str }}</p>
+
+        <h2>Best assignment</h2>
+        <table>
+            <thead><tr><th>Variable</th><th>Value</th></tr></thead>
+            <tbody>
+            {% for val in result.assignment %}
+            <tr>
+                <td>x{{ loop.index }}</td>
+                <td>{{ "True" if val == 1 else "False" }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+
+        <h2>All clauses (instance)</h2>
+        <table>
+            <thead>
+            <tr>
+                <th>#</th>
+                <th>Clause</th>
+                <th>Satisfied</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for row in result.clause_rows %}
+            <tr>
+                <td>{{ row.index }}</td>
+                <td>{{ row.clause_str }}</td>
+                <td>
+                {% if row.satisfied %}
+                    Satisfied
+                {% else %}
+                    -
+                {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+
+    {% if result.problem == "maxclique" %}
+        <h3>Selected nodes (clique)</h3>
+        {% if result.selected_nodes and result.selected_nodes|length > 0 %}
+            <p>{{ result.selected_nodes }}</p>
+        {% else %}
+            <p>No nodes selected.</p>
+        {% endif %}
+
+        <h2>All nodes (instance)</h2>
+        <table>
+            <thead>
+            <tr><th>#</th><th>Degree</th><th>Selected</th></tr>
+            </thead>
+            <tbody>
+            {% for n in result.instance_nodes %}
+            <tr>
+                <td>{{ n.index }}</td>
+                <td>{{ n.degree }}</td>
+                <td>{% if n.index in result.selected_nodes %}Selected{% else %}-{% endif %}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <hr>
+    <a href="/">New run</a>
+  </div>
+</body>
+</html>
